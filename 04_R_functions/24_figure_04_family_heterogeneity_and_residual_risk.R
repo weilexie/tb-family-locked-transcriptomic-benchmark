@@ -77,7 +77,7 @@ sf_plot_figure4 <- function() {
     sf_panel_tag("A")
 
   loo <- sf_sanitize(sf_read_tsv("plot_inputs_submission/Figure6_leave_one_family_out.tsv"))
-  loo <- loo[loo$task == "primary_ATB_vs_OD", ]
+  loo <- loo[loo$task == "primary_ATB_vs_OD" & loo$selected_role == "best_performance", ]
   loo$family_short <- sf_family_short(loo$removed_family)
   loo$family_order <- forcats::fct_reorder(loo$family_short, loo$delta_AUROC)
   loo$direction <- ifelse(loo$delta_AUROC < 0, "Performance drops", "Performance increases")
@@ -88,7 +88,7 @@ sf_plot_figure4 <- function() {
     ggplot2::scale_colour_manual(values = c("Performance drops" = sf_cols$warning, "Performance increases" = sf_cols$expanded), guide = "none") +
     ggplot2::scale_fill_manual(values = c("Performance drops" = sf_cols$warning, "Performance increases" = sf_cols$expanded), name = NULL) +
     ggplot2::guides(fill = ggplot2::guide_legend(ncol = 1, override.aes = list(size = 2.7))) +
-    ggplot2::coord_cartesian(xlim = c(-0.052, 0.036), clip = "off") +
+    ggplot2::coord_cartesian(xlim = c(-0.056, 0.042), clip = "off") +
     ggplot2::labs(x = "Delta AUROC after removing family", y = NULL) +
     sf_theme(7.2) +
     ggplot2::theme(

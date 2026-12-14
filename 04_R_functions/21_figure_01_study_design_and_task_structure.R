@@ -45,9 +45,9 @@ sf_plot_figure1 <- function() {
     stringsAsFactors = FALSE
   )
   count_long <- tidyr::pivot_longer(flow_counts, c("task_ready", "external_task_ready", "final_evaluated"), names_to = "stage", values_to = "n")
-  count_long$stage <- factor(count_long$stage, levels = c("task_ready", "external_task_ready", "final_evaluated"), labels = c("Task-ready", "External\ntask-ready", "Locked\nevaluated"))
+  count_long$stage <- factor(count_long$stage, levels = c("task_ready", "external_task_ready", "final_evaluated"), labels = c("Combined\ntask-ready", "External\ntask-ready", "External\nunique assays"))
   count_long$stage_x <- as.numeric(count_long$stage)
-  end_lab <- count_long[count_long$stage == "Locked\nevaluated", , drop = FALSE]
+  end_lab <- count_long[count_long$stage == "External\nunique assays", , drop = FALSE]
   end_lab$task_label <- ifelse(end_lab$colour_group == "Primary", "Primary\nATB vs OD", "Expanded\nATB vs nonATB")
   end_lab$label_y <- ifelse(end_lab$colour_group == "Primary", end_lab$n - 170, end_lab$n + 170)
   p1b <- ggplot2::ggplot(count_long, ggplot2::aes(x = stage_x, y = n, colour = colour_group, group = colour_group)) +
@@ -143,14 +143,14 @@ sf_plot_figure1 <- function() {
 
   oracle <- sf_sanitize(sf_read_tsv("results/ml_final/family_label_confounding_check.tsv"))
   oracle <- oracle[oracle$task == "primary_ATB_vs_OD", , drop = FALSE]
-  oracle$split_label <- ifelse(oracle$split == "development", "Development", "Locked external")
-  oracle$split_label <- factor(oracle$split_label, levels = c("Development", "Locked external"))
+  oracle$split_label <- ifelse(oracle$split == "development", "Development\n(3/29 mixed)", "Locked external\n(6/6 mixed)")
+  oracle$split_label <- factor(oracle$split_label, levels = c("Development\n(3/29 mixed)", "Locked external\n(6/6 mixed)"))
   p1d <- ggplot2::ggplot(oracle, ggplot2::aes(x = split_label, y = family_oracle_AUROC, fill = split_label)) +
     ggplot2::geom_hline(yintercept = 0.5, linetype = 2, colour = sf_cols$negative, linewidth = .3) +
     ggplot2::geom_segment(ggplot2::aes(xend = split_label, y = .5, yend = family_oracle_AUROC), linewidth = .62, colour = sf_cols$muted) +
     ggplot2::geom_point(shape = 21, size = 3.85, colour = sf_cols$ink, stroke = .28) +
     ggplot2::geom_text(ggplot2::aes(label = sprintf("%.3f", family_oracle_AUROC)), vjust = -0.85, fontface = "bold", size = 2.55, colour = sf_cols$ink) +
-    ggplot2::scale_fill_manual(values = c("Development" = sf_cols$failure_light, "Locked external" = sf_cols$signature_light), guide = "none") +
+    ggplot2::scale_fill_manual(values = c("Development\n(3/29 mixed)" = sf_cols$failure_light, "Locked external\n(6/6 mixed)" = sf_cols$signature_light), guide = "none") +
     ggplot2::coord_cartesian(ylim = c(0.45, 1.0), clip = "off") +
     ggplot2::labs(x = NULL, y = "Family-label oracle AUROC") +
     sf_theme(6.9) +
@@ -163,7 +163,7 @@ sf_plot_figure1 <- function() {
 
   callout <- data.frame(
     item = c("Task-ready samples", "Mixed development families", "Development family-label oracle"),
-    label = c("2538", "3", sprintf("%.3f", oracle$family_oracle_AUROC[oracle$split_label == "Development"][1])),
+    label = c("2538", "3", sprintf("%.3f", oracle$family_oracle_AUROC[oracle$split == "development"][1])),
     interpretation = c("sample count alone looks adequate", "primary contrast support is thin", "family structure can classify labels"),
     stringsAsFactors = FALSE
   )

@@ -1,4 +1,4 @@
-# Generalization stress-test analyses for the conservative revision.
+# Generalization stress-test analyses on the locked external split.
 # This stage does not change the external lockfile or select thresholds on external data.
 
 out_dir <- "results/ml_final"

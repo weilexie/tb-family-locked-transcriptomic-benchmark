@@ -2,7 +2,7 @@ sf_plot_figureS6 <- function() {
   pred <- sf_sanitize(sf_read_tsv("results/ml_final/external_error_by_sample.tsv"))
   pred <- pred[pred$task == "expanded_ATB_vs_nonATB" & pred$selected_role == "best_sparse", , drop = FALSE]
   pred$score <- pred$predicted_probability
-  vars <- c("geographical_region", "tissue", "platform_type", "hiv_status", "age_group")
+  vars <- c("geographical_region", "tissue", "platform_type", "hiv_status")
   rows <- list()
   for (v in vars) {
     lv <- sort(unique(pred[[v]]))
@@ -80,7 +80,7 @@ sf_plot_figureS6 <- function() {
       labels = levels(sg$plot_label),
       expand = ggplot2::expansion(mult = c(0.02, 0.02))
     ) +
-    ggplot2::labs(x = "External AUROC (95% bootstrap interval)", y = NULL) +
+    ggplot2::labs(x = "External AUROC for expanded-task ridge model (95% bootstrap interval)", y = NULL) +
     sf_theme(6.8) +
     ggplot2::theme(
       axis.text.y = ggplot2::element_text(size = 5.5),

@@ -17,7 +17,7 @@ sf_plot_figureS3 <- function() {
     "Within-family permutation: ",
     ifelse(wf$task == "primary_ATB_vs_OD", "primary task", "expanded task"),
     ", ",
-    ifelse(wf$selected_role == "best_performance", "best-performance model", "sparse model")
+    ifelse(wf$selected_role == "best_performance", "best-performance model", "penalized-linear model")
   )
   common <- c("task", "selected_role", "negative_control", "control_family", "n_iterations", "AUROC_median", "AUROC_q025", "AUROC_q975", "interpretation", "display_label")
   neg <- neg[, common, drop = FALSE]

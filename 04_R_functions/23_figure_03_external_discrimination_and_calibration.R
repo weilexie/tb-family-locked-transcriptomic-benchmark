@@ -16,14 +16,14 @@ sf_plot_figure3 <- function() {
     "Penalized-linear primary" = sf_cols$sparse,
     "Ridge (penalized-linear)" = "#6F8EC7",
     "Expanded random forest" = sf_cols$warning,
-    "Top-10 signature mean ensemble" = "#82B9AA",
-    "Top-5 signature mean ensemble" = "#82B9AA"
+    "Top-10 ML model ensemble" = "#82B9AA",
+    "Top-5 ML model ensemble" = "#82B9AA"
   )
   task_legend_models <- function(task_group) {
     if (task_group == "Primary") {
-      c("Signature-score SVM", "Top-10 signature mean ensemble")
+      c("Signature-score SVM", "Top-5 ML model ensemble")
     } else {
-      c("Ridge (penalized-linear)", "Top-10 signature mean ensemble")
+      c("Ridge (penalized-linear)", "Top-10 ML model ensemble")
     }
   }
   curves$display_model <- factor(curves$display_model, levels = names(model_cols))

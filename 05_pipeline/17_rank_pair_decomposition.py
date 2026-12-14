@@ -104,8 +104,6 @@ def main():
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
     root = args.root.resolve()
-    if root.name == 'TB ML':
-        raise RuntimeError('Revision analysis must run in the revision copy')
     results = root/'07_results'/'03_ml_final'
     selected = read_tsv(results/'selected_combinations.tsv')
     predictions = read_tsv(results/'external_predictions.tsv.gz')
@@ -120,7 +118,7 @@ def main():
         summaries.extend(one_summary)
         pairs.extend(one_pairs)
         expectations.append(expectation)
-    output = root/'07_results'/'04_revision'/'statistics'
+    output = root/'07_results'/'04_supplementary_analyses'/'statistics'
     write_tsv(output/'external_AUROC_pair_decomposition.tsv', summaries)
     write_tsv(output/'external_AUROC_ordered_family_pairs.tsv', pairs)
     write_tsv(output/'conditional_permutation_expectation.tsv', expectations)

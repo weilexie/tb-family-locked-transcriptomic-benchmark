@@ -42,7 +42,7 @@ Folders are numbered in run order. `03_data_curated/` is created by `prepare_dat
   - `08_model_optimization.R` calls `08a` development screen, `08b` locked external validation, `08c` summary
   - `09`–`13` verification, ensembles, operating points, stress tests
   - `14_refresh_manuscript_assets.R` calls `14a_manuscript_package_updates.R`, then `15`
-  - `16` sample-flow check, `17` statistics, `18` published formulas, `19` 10,000-permutation test
-- `06_supplementary_tables/`: S1–S8. S3 includes `published_formula_same_lock`. S8 has 16 selective-prediction states (primary elastic-net Sens>=0.90 was infeasible in development).
+  - `16_sample_flow_reconciliation.R` sample-flow reconciliation, `17_rank_pair_decomposition.py` rank-pair decomposition, `18_published_fixed_formulas.R` published fixed formulas, `19_conditional_permutation_test.R` 10,000-permutation test, `20_sensitivity_and_tiered_benchmark.R` stricter cohort-family grouping, tiered coverage-filtered (>=60%) reference benchmark, mixed-phenotype-only development exploratory refit, and per-family ATB prevalence
+- `06_supplementary_tables/`: S1–S8. S2 includes `strict_family_crosswalk`, `strict_family_oracle`, and `per_family_ATB_prevalence`. S3 includes `published_formula_same_lock`, `tiered_primary_benchmark`, `low_coverage_excluded`, and `formula_reproducibility`. S5 includes strict 5-family sensitivity and 3-mixed-family exploratory refit worksheets. S8 retains all 16 prespecified selective-prediction states (primary elastic-net Sens>=0.90 was infeasible in development).
 
 Nested cross-validation is not in this deposit. The second model role is penalized-linear (primary elastic-net, expanded ridge).

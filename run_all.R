@@ -93,6 +93,16 @@ if (mode == "prepare_data") {
   run_script("scripts/12_generalization_stress_test.R")
   run_script("scripts/13_generalization_stress_test_enhancements.R")
 } else if (mode == "manuscript_final") {
+  if (!file.exists(project_path("results/04_supplementary_analyses/sample_mapping/Table1_included_cohorts_reconciled.tsv")) &&
+      file.exists(project_path("manuscript/tables/Table1_included_cohorts.tsv"))) {
+    run_script("scripts/16_sample_flow_reconciliation.R")
+  }
+  if (!file.exists(project_path("results/04_supplementary_analyses/reference_signatures/published_fixed_formula_scores.tsv.gz"))) {
+    run_script("scripts/18_published_fixed_formulas.R")
+  }
+  if (!file.exists(project_path("results/05_sensitivity_analyses/02_tiered_reference_benchmark/tiered_primary_benchmark.tsv"))) {
+    run_script("scripts/20_sensitivity_and_tiered_benchmark.R")
+  }
   run_script("scripts/14_refresh_manuscript_assets.R")
 }
 

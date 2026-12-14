@@ -3,7 +3,7 @@ root <- normalizePath(Sys.getenv("TBML_PROJECT_ROOT", unset = getwd()), winslash
 Sys.setenv(TBML_PROJECT_ROOT = root)
 source(file.path(root, "04_R_functions", "00_load_all.R"))
 
-out_dir <- file.path(root, "07_results", "04_revision", "statistics")
+out_dir <- file.path(root, "07_results", "04_supplementary_analyses", "statistics")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 lock_path <- file.path(root, "01_config", "external_validation_lockfile.json")
 lock_hash <- unname(tools::md5sum(lock_path))

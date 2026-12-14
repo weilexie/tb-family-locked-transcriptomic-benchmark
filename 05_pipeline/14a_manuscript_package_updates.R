@@ -3,7 +3,8 @@
 
 if (!exists("project_path", mode = "function")) {
   Sys.setenv(TBML_PROJECT_ROOT = normalizePath(getwd(), winslash = "/", mustWork = TRUE))
-  source(file.path("04_R_functions", "00_load_all.R"))
+  fn_dir <- if (dir.exists("04_R_functions")) "04_R_functions" else "04_reusable_R_functions"
+  source(file.path(fn_dir, "00_load_all.R"))
 }
 
 stage <- Sys.getenv("TBML_PACKAGE_UPDATE_STAGE", unset = "standalone")
@@ -24,8 +25,9 @@ display_model <- function(x) {
   y[y %in% c("reference_signature_scores+elastic_net_075", "published_signature_scores+elastic_net_075")] <- "Penalized-linear primary model"
   y[y == "stable_top100_plus_signature_scores+random_forest"] <- "Expanded random forest"
   y[y == "stable_top100_plus_signature_scores+ridge_logistic"] <- "Penalized-linear expanded model"
-  y[y %in% c("mean_top10", "mean_top10_reference_signatures")] <- "Top-10 signature mean ensemble"
-  y[y == "mean_top5"] <- "Top-5 signature mean ensemble"
+  y[y == "mean_top10"] <- "Top-10 ML model ensemble"
+  y[y == "mean_top10_reference_signatures"] <- "7-signature signed mean ensemble"
+  y[y == "mean_top5"] <- "Top-5 ML model ensemble"
   y
 }
 
@@ -45,7 +47,7 @@ if (stage == "post_sync") {
   )
   missing <- required[!file.exists(project_path(required))]
   if (length(missing) > 0) {
-    stop(sprintf("Missing required revision inputs: %s", paste(missing, collapse = ", ")), call. = FALSE)
+    stop(sprintf("Missing required manuscript table inputs: %s", paste(missing, collapse = ", ")), call. = FALSE)
   }
 
   table1 <- read_tsv("manuscript/tables/Table1_included_cohorts.tsv")
@@ -224,7 +226,7 @@ if (stage == "post_sync") {
   write_tsv_atomic(metrics, "plot_inputs_submission/Figure5_calibration_summary.tsv")
 
   audit <- data.frame(
-    issue_id = c("P0-01", "P0-02", "P0-03", "P0-04", "P1-07", "P1-08", "P2-01"),
+    check_id = c("QC-01", "QC-02", "QC-03", "QC-04", "QC-05", "QC-06", "QC-07"),
     status = "implemented",
     validation_result = c(
       sprintf("primary=%s; expanded=%s", primary_n, expanded_n),
@@ -259,5 +261,5 @@ if (stage == "post_sync") {
     write_tsv_atomic(index, "manuscript/tables/Table_index.tsv")
   }
 
-  message(sprintf("Submission revision table inputs completed (%s).", stage))
+  message(sprintf("Manuscript table inputs refreshed (%s).", stage))
 }

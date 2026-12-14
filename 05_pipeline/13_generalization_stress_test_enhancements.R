@@ -1,4 +1,4 @@
-# Additional stress-test analyses for the conservative submission revision.
+# Additional generalization stress-test and negative-control analyses.
 # This stage does not train new classifiers on external data and does not use
 # locked external labels for model or threshold selection.
 

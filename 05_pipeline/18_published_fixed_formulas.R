@@ -1,10 +1,10 @@
-# Reviewer R1.3: published fixed formulas, separated from submitted gene-set scores.
-# Run from the revision-copy root. No training, threshold fitting, or external selection.
+# Published fixed arithmetic reference formulas, evaluated separately from gene-set approximations.
+# Run from the repository root. No training, threshold fitting, or external selection.
 options(stringsAsFactors = FALSE)
 root <- normalizePath(Sys.getenv("TBML_PROJECT_ROOT", unset = getwd()), winslash = "/")
 Sys.setenv(TBML_PROJECT_ROOT = root)
 source(file.path(root, "04_R_functions", "00_load_all.R"))
-out_dir <- file.path(root, "07_results", "04_revision", "reference_signatures")
+out_dir <- file.path(root, "07_results", "04_supplementary_analyses", "reference_signatures")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 write_out <- function(x, name) {
   data.table::fwrite(x, file.path(out_dir, name), sep = "\t", na = "NA")
@@ -214,4 +214,4 @@ hoang <- data.frame(
   benchmark_status = "Not an exact frozen classifier; submitted one-gene mean-rank score is exploratory and must not headline original-Hoang superiority")
 write_out(hoang, "Hoang3_original_source_verification.tsv")
 stopifnot(identical(unname(tools::md5sum(lock_path)), lock_hash))
-message("REVISION_ORIGINAL_FORMULAS_OK; external lock unchanged: ", lock_hash)
+message("PUBLISHED_FIXED_FORMULAS_OK; external lock unchanged: ", lock_hash)

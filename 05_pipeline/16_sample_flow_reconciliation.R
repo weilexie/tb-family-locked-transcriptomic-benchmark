@@ -1,7 +1,7 @@
-# Reviewer R2.1: distinguish metadata records from selected-assay samples.
+# Reconcile harmonized metadata records, task-ready baseline counts, and unique-assay specimens.
 # This analysis preserves the submitted matrices, model predictions, and lock.
 root <- normalizePath(Sys.getenv("TBML_PROJECT_ROOT", unset = getwd()), winslash = "/", mustWork = TRUE)
-out <- file.path(root, "07_results", "04_revision", "sample_mapping")
+out <- file.path(root, "07_results", "04_supplementary_analyses", "sample_mapping")
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 read_tab <- function(path) read.delim(path, check.names = FALSE, stringsAsFactors = FALSE)
 write_tab <- function(x, name) write.table(x, file.path(out, name), sep = "\t", quote = TRUE, row.names = FALSE, na = "NA")

@@ -265,7 +265,9 @@ sf_display_model <- function(x) {
   y[y == "reference_signature_scores+elastic_net_075"] <- "Penalized-linear primary"
   y[y == "stable_top100_plus_signature_scores+random_forest"] <- "Expanded random forest"
   y[y == "stable_top100_plus_signature_scores+ridge_logistic"] <- "Ridge (penalized-linear)"
-  y[y == "mean_top10_reference_signatures"] <- "Top-10 signature mean ensemble"
+  y[y == "Penalized-linear expanded model"] <- "Ridge (penalized-linear)"
+  y[y == "Penalized-linear primary model"] <- "Penalized-linear primary"
+  y[y == "mean_top10_reference_signatures"] <- "7-signature signed mean ensemble"
   y <- gsub("_OD_", " OD-", y)
   y <- gsub("_RISK_", " RISK-", y)
   y <- gsub("_HIV_", " HIV-", y)
@@ -407,7 +409,7 @@ sf_prepare_curve_plot_inputs <- function() {
     ensemble_specs <- data.frame(
       task = c("primary_ATB_vs_OD", "expanded_ATB_vs_nonATB"),
       ensemble_name = c("mean_top5", "mean_top10"),
-      display_name = c("Top-5 signature mean ensemble", "Top-10 signature mean ensemble"),
+      display_name = c("Top-5 ML model ensemble", "Top-10 ML model ensemble"),
       stringsAsFactors = FALSE
     )
     curve_rows <- c(curve_rows, lapply(seq_len(nrow(ensemble_specs)), function(i) {
