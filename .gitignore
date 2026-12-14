@@ -17,8 +17,9 @@ cache/
 *.tmp
 *.temp
 
-# Large generated public-data derivatives
-03_data_curated/
+# Large generated public-data derivatives (keep directory README tracked)
+03_data_curated/*
+!03_data_curated/README.md
 07_results/
 
 # OS/editor files
