@@ -111,7 +111,7 @@ sf_plot_figure4 <- function() {
   collapse_score <- data.frame(family_short = factor(c("GSE73408", "GSE89403"), levels = levels(score$family_short)), stringsAsFactors = FALSE)
   collapse_score <- collapse_score[!is.na(collapse_score$family_short), , drop = FALSE]
   score_xmax <- length(levels(score$family_short)) + .5
-  zone_label_x <- score_xmax + .18
+  zone_label_x <- score_xmax + .10
   p5c <- ggplot2::ggplot(score, ggplot2::aes(x = family_short, y = predicted_probability)) +
     ggplot2::annotate("rect", xmin = .5, xmax = score_xmax, ymin = 0, ymax = sel$lower_threshold, fill = sf_cols$signature_light, alpha = .55) +
     ggplot2::annotate("rect", xmin = .5, xmax = score_xmax, ymin = sel$lower_threshold, ymax = sel$upper_threshold, fill = sf_cols$warning_light, alpha = .40) +
@@ -121,12 +121,12 @@ sf_plot_figure4 <- function() {
     ggplot2::geom_point(ggplot2::aes(fill = true_label), shape = 21, size = .54, alpha = .34, colour = sf_cols$ink, stroke = .03, position = ggplot2::position_jitterdodge(jitter.width = .08, jitter.height = 0, dodge.width = .70)) +
     ggplot2::geom_hline(yintercept = unique(score$locked_threshold)[1], linetype = 2, linewidth = .35, colour = sf_cols$ink) +
     ggplot2::geom_hline(yintercept = c(sel$lower_threshold, sel$upper_threshold), linetype = 3, linewidth = .35, colour = sf_cols$warning) +
-    ggplot2::annotate("text", x = zone_label_x, y = sel$lower_threshold / 2, label = paste0("Answer OD\n< ", sf_num(sel$lower_threshold)), hjust = 1, vjust = .5, size = 2.0, colour = sf_cols$muted, lineheight = .92) +
-    ggplot2::annotate("text", x = zone_label_x, y = mean(c(sel$lower_threshold, sel$upper_threshold)), label = paste0("Abstain\n", sf_num(sel$lower_threshold), "-", sf_num(sel$upper_threshold)), hjust = 1, vjust = .5, size = 2.0, colour = sf_cols$muted, lineheight = .92) +
-    ggplot2::annotate("text", x = zone_label_x, y = sel$upper_threshold + (1 - sel$upper_threshold) / 2, label = paste0("Answer ATB\n> ", sf_num(sel$upper_threshold)), hjust = 1, vjust = .5, size = 2.0, colour = sf_cols$muted, lineheight = .92) +
-    ggplot2::annotate("text", x = zone_label_x, y = unique(score$locked_threshold)[1], label = paste0("Locked ", sf_num(unique(score$locked_threshold)[1])), hjust = 1, vjust = -0.55, size = 1.95, colour = sf_cols$ink) +
+    ggplot2::annotate("text", x = zone_label_x, y = sel$lower_threshold / 2, label = paste0("Answer OD\n< ", sf_num(sel$lower_threshold)), hjust = 0, vjust = .5, size = 2.0, colour = sf_cols$muted, lineheight = .92) +
+    ggplot2::annotate("text", x = zone_label_x, y = mean(c(sel$lower_threshold, sel$upper_threshold)), label = paste0("Abstain\n", sf_num(sel$lower_threshold), "-", sf_num(sel$upper_threshold)), hjust = 0, vjust = .5, size = 2.0, colour = sf_cols$muted, lineheight = .92) +
+    ggplot2::annotate("text", x = zone_label_x, y = sel$upper_threshold + (1 - sel$upper_threshold) / 2, label = paste0("Answer ATB\n> ", sf_num(sel$upper_threshold)), hjust = 0, vjust = .5, size = 2.0, colour = sf_cols$muted, lineheight = .92) +
+    ggplot2::annotate("text", x = zone_label_x, y = unique(score$locked_threshold)[1], label = paste0("Locked ", sf_num(unique(score$locked_threshold)[1])), hjust = 0, vjust = -0.45, size = 1.95, colour = sf_cols$ink) +
     ggplot2::scale_fill_manual(values = c("OD" = sf_cols$signature_light, "ATB" = sf_cols$primary), name = "True class") +
-    ggplot2::coord_cartesian(ylim = c(0, 1.045), clip = "off") +
+    ggplot2::coord_cartesian(xlim = c(0.5, score_xmax + 1.05), ylim = c(0, 1.045), clip = "off") +
     ggplot2::labs(x = NULL, y = "Predicted ATB probability") +
     sf_theme(7.2) +
     ggplot2::guides(fill = ggplot2::guide_legend(nrow = 1, override.aes = list(size = 3.0, alpha = .62))) +
@@ -137,7 +137,7 @@ sf_plot_figure4 <- function() {
       legend.background = ggplot2::element_rect(fill = "white", colour = sf_cols$border, linewidth = .18),
       legend.key.height = grid::unit(2.8, "mm"),
       legend.key.width = grid::unit(5.0, "mm"),
-      plot.margin = ggplot2::margin(3, 30, 3, 3)
+      plot.margin = ggplot2::margin(3, 12, 3, 3)
     ) +
     sf_panel_tag("C")
 

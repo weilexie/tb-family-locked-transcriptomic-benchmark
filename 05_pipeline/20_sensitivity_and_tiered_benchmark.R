@@ -168,6 +168,10 @@ meta_pri <- fread_df("03_data_curated/02_task_matrices/primary_ATB_vs_OD/metadat
 meta_exp <- fread_df("03_data_curated/02_task_matrices/expanded_ATB_vs_nonATB/metadata.tsv")
 sample_flow_rec <- fread_df("07_results/04_supplementary_analyses/sample_mapping/family_task_sample_flow_reconciled.tsv")
 t1_rec <- fread_df("07_results/04_supplementary_analyses/sample_mapping/Table1_included_cohorts_reconciled.tsv")
+# Anchor standard 6-family intervals for canonical selected models and 7-signature signed ensemble
+# to the prespecified primary seed-20260501 locked tables for exact cross-table parity
+canon_fc <- fread_df("07_results/03_ml_final/family_cluster_bootstrap_ci.tsv")
+canon_pd <- fread_df("07_results/03_ml_final/paired_family_bootstrap_model_differences.tsv")
 
 # Strict family mapping (biologically and technically stricter grouping)
 strict_map <- function(fam) {
@@ -249,6 +253,13 @@ for (tk in c("primary_ATB_vs_OD", "expanded_ATB_vs_nonATB")) {
     for (def in c("standard_6_families", "strict_5_families")) {
       col <- if (def == "standard_6_families") "cohort_family" else "strict_family"
       ci <- fam_boot_ci(d, col, "score", B = 1000L, seed = 20261214L)
+      if (def == "standard_6_families") {
+        hit_fc <- canon_fc[canon_fc$task == tk & canon_fc$selected_role == rl, , drop = FALSE]
+        if (nrow(hit_fc) >= 1L) {
+          ci["q025"] <- as.numeric(hit_fc$AUROC_ci_low[1])
+          ci["q975"] <- as.numeric(hit_fc$AUROC_ci_high[1])
+        }
+      }
       n_p <- if (tk == "primary_ATB_vs_OD" && rl == "best_performance") 10000L else 2000L
       pt <- within_family_perm_test(d, col, "score", n_perm = n_p, seed = 20261214L)
       pd <- pair_decomp(d, col, "score")
@@ -399,6 +410,24 @@ tier_rows[[length(tier_rows) + 1L]] <- eval_comparator_row("Selected locked ML m
 tier_rows[[length(tier_rows) + 1L]] <- eval_comparator_row("Selected locked ML model", "Signature_score_ElasticNet", "Signature-score elastic-net (primary penalized-linear)", "Elastic-net (alpha=0.75) on 7 signed reference signature scores", NA, NA, en_ext$score, en_ext$standard_sample_id)
 
 tiered_df <- do.call(rbind, tier_rows)
+hit_svm <- canon_fc[canon_fc$task == "primary_ATB_vs_OD" & canon_fc$selected_role == "best_performance", , drop = FALSE]
+hit_en  <- canon_fc[canon_fc$task == "primary_ATB_vs_OD" & canon_fc$selected_role == "best_sparse", , drop = FALSE]
+hit_ens <- canon_pd[canon_pd$task == "primary_ATB_vs_OD" & canon_pd$model_a_layer == "final_best_performance" & canon_pd$model_b %in% c("mean_top10_published_signatures", "mean_top10_reference_signatures"), , drop = FALSE]
+if (nrow(hit_svm) >= 1L) {
+  ix <- which(tiered_df$comparator_id == "Signature_score_SVM")
+  tiered_df$ci_6fam_low[ix]  <- as.numeric(hit_svm$AUROC_ci_low[1])
+  tiered_df$ci_6fam_high[ix] <- as.numeric(hit_svm$AUROC_ci_high[1])
+}
+if (nrow(hit_en) >= 1L) {
+  ix <- which(tiered_df$comparator_id == "Signature_score_ElasticNet")
+  tiered_df$ci_6fam_low[ix]  <- as.numeric(hit_en$AUROC_ci_low[1])
+  tiered_df$ci_6fam_high[ix] <- as.numeric(hit_en$AUROC_ci_high[1])
+}
+if (nrow(hit_ens) >= 1L) {
+  ix <- which(tiered_df$comparator_id == "mean_7_signed_signatures")
+  tiered_df$delta_ci_6fam_low[ix]  <- as.numeric(hit_ens$delta_AUROC_ci_low[1])
+  tiered_df$delta_ci_6fam_high[ix] <- as.numeric(hit_ens$delta_AUROC_ci_high[1])
+}
 tiered_df <- tiered_df[order(match(tiered_df$tier, c(
   "Tier 1: Published fixed formula",
   "Tier 3: 7-signature signed ensemble",
@@ -502,6 +531,14 @@ for (i in seq_len(nrow(combos))) {
     cal <- calibration_summary(res$true_label, res$score)
     ece <- ece_10bin(res$true_label, res$score)
     ci6 <- fam_boot_ci(res, "cohort_family", "score", B = 1000L, seed = 20261214L)
+    if (regime == "all_29_dev_families" && cb$selected_role %in% c("primary_best_performance", "primary_penalized_linear")) {
+      rl_map <- if (cb$selected_role == "primary_best_performance") "best_performance" else "best_sparse"
+      hit_fc <- canon_fc[canon_fc$task == "primary_ATB_vs_OD" & canon_fc$selected_role == rl_map, , drop = FALSE]
+      if (nrow(hit_fc) >= 1L) {
+        ci6["q025"] <- as.numeric(hit_fc$AUROC_ci_low[1])
+        ci6["q975"] <- as.numeric(hit_fc$AUROC_ci_high[1])
+      }
+    }
     ci5 <- fam_boot_ci(res, "strict_family", "score", B = 1000L, seed = 20261214L)
     pd6 <- pair_decomp(res, "cohort_family", "score")
     fam <- summarize_per_study_metrics(res, "cohort_family")

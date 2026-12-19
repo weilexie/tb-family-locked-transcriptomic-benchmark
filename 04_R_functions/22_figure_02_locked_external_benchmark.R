@@ -7,16 +7,16 @@ sf_plot_figure2 <- function() {
     h2h$comparator_id == "Signature_score_ElasticNet" ~ "Penalized-linear ML model",
     grepl("^Tier 1", h2h$tier) ~ "Published fixed formula",
     grepl("^Tier 3", h2h$tier) ~ "7-signature signed ensemble",
-    grepl("^Tier 2a", h2h$tier) ~ "Signed gene-set (>=60%)",
-    TRUE ~ "Unsigned gene-set (>=60%)"
+    grepl("^Tier 2a", h2h$tier) ~ "Signed gene-set (\u226560%)",
+    TRUE ~ "Unsigned gene-set (\u226560%)"
   )
   h2h$category <- factor(h2h$category, levels = c(
     "Final locked ML model",
     "Penalized-linear ML model",
     "Published fixed formula",
     "7-signature signed ensemble",
-    "Signed gene-set (>=60%)",
-    "Unsigned gene-set (>=60%)"
+    "Signed gene-set (\u226560%)",
+    "Unsigned gene-set (\u226560%)"
   ))
 
   short_role <- dplyr::case_when(
@@ -70,8 +70,8 @@ sf_plot_figure2 <- function() {
     "Penalized-linear ML model" = sf_cols$sparse,
     "Published fixed formula" = "#4E8A8B",
     "7-signature signed ensemble" = sf_cols$ensemble,
-    "Signed gene-set (>=60%)" = sf_cols$signature,
-    "Unsigned gene-set (>=60%)" = sf_cols$negative
+    "Signed gene-set (\u226560%)" = sf_cols$signature,
+    "Unsigned gene-set (\u226560%)" = sf_cols$negative
   )
 
   # Panel A: development OOF spectrum and tiered external evidence anchors (coverage >=60%)
@@ -195,7 +195,7 @@ sf_plot_figure2 <- function() {
     ggplot2::scale_y_discrete(limits = shared_y_levels, expand = shared_y_expand) +
     ggplot2::scale_x_continuous(breaks = c(0.6, 0.7, 0.8), expand = ggplot2::expansion(mult = c(0, 0))) +
     ggplot2::coord_cartesian(xlim = c(0.54, 1.07), clip = "off") +
-    ggplot2::labs(x = "AUROC on locked external primary task (coverage >=60%)", y = NULL) +
+    ggplot2::labs(x = "AUROC on locked external primary task (coverage \u226560%)", y = NULL) +
     sf_theme(6.8) +
     ggplot2::guides(fill = ggplot2::guide_legend(nrow = 2, byrow = TRUE, override.aes = list(size = 2.4))) +
     ggplot2::theme(

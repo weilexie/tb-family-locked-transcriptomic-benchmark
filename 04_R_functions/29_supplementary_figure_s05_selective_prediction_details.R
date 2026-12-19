@@ -30,8 +30,8 @@ sf_plot_figureS5 <- function() {
   selected$selected_strategy_label <- dplyr::case_when(
     selected$selected_strategy == "dev_balanced_accuracy_max" ~ "Maximum balanced accuracy",
     selected$selected_strategy == "dev_min_error_at_coverage_0.70" ~ "Minimum error at 70% coverage",
-    selected$selected_strategy == "dev_sensitivity_ge_0.90_max_coverage" ~ "Maximum coverage with sensitivity >= 90%",
-    selected$selected_strategy == "dev_specificity_ge_0.70_max_coverage" ~ "Maximum coverage with specificity >= 70%",
+    selected$selected_strategy == "dev_sensitivity_ge_0.90_max_coverage" ~ "Maximum coverage with sensitivity \u2265 90%",
+    selected$selected_strategy == "dev_specificity_ge_0.70_max_coverage" ~ "Maximum coverage with specificity \u2265 70%",
     TRUE ~ gsub("_", " ", selected$selected_strategy)
   )
   selected$selected_strategy_label <- factor(
@@ -39,8 +39,8 @@ sf_plot_figureS5 <- function() {
     levels = c(
       "Maximum balanced accuracy",
       "Minimum error at 70% coverage",
-      "Maximum coverage with sensitivity >= 90%",
-      "Maximum coverage with specificity >= 70%"
+      "Maximum coverage with sensitivity \u2265 90%",
+      "Maximum coverage with specificity \u2265 70%"
     )
   )
   p <- ggplot2::ggplot(env, ggplot2::aes(x = coverage, y = error_median, colour = task_label, fill = task_label)) +

@@ -1,13 +1,15 @@
 sf_plot_figureS1 <- function() {
   fam <- sf_sanitize(sf_read_tsv("plot_inputs_submission/Figure2_family_phenotype_matrix.tsv"))
   fam$phenotype <- factor(fam$phenotype, levels = c("ATB", "OD", "LTBI", "HC"))
-  fam$split <- factor(fam$split, levels = c("Development", "Locked external"))
+  fam$split <- as.character(fam$split)
+  fam$split[is.na(fam$split) | !fam$split %in% c("Development", "Locked external")] <- "Excluded\n(non-baseline)"
+  fam$split <- factor(fam$split, levels = c("Development", "Locked external", "Excluded\n(non-baseline)"))
   families <- unique(fam[, c("split", "cohort_family", "family_label", "family_n"), drop = FALSE])
   grid <- merge(families, data.frame(phenotype = levels(fam$phenotype), stringsAsFactors = FALSE), all = TRUE)
   full <- merge(grid, fam[, c("split", "cohort_family", "phenotype", "n"), drop = FALSE], by = c("split", "cohort_family", "phenotype"), all.x = TRUE)
   full$n[is.na(full$n)] <- 0
   full$phenotype <- factor(full$phenotype, levels = c("ATB", "OD", "LTBI", "HC"))
-  full$split <- factor(full$split, levels = c("Development", "Locked external"))
+  full$split <- factor(full$split, levels = c("Development", "Locked external", "Excluded\n(non-baseline)"))
   full$family_label <- factor(full$family_label, levels = unique(families$family_label[order(families$split, -families$family_n, families$family_label)]))
   full$log_n <- log10(full$n + 1)
   legend_counts <- c(0, 1, 10, 100, 500)

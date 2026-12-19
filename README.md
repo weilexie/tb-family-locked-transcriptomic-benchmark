@@ -1,4 +1,4 @@
-# Family-locked TB blood-transcriptome benchmark
+# Cohort-family-locked TB blood-transcriptome benchmark
 
 Analysis code for the Intelligent Healthcare manuscript: cohort-family-locked validation of public blood-transcriptomic classifiers for active tuberculosis.
 
