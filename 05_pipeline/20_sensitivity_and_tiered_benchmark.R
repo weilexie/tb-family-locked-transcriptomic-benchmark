@@ -429,11 +429,11 @@ if (nrow(hit_ens) >= 1L) {
   tiered_df$delta_ci_6fam_high[ix] <- as.numeric(hit_ens$delta_AUROC_ci_high[1])
 }
 tiered_df <- tiered_df[order(match(tiered_df$tier, c(
+  "Selected locked ML model",
   "Tier 1: Published fixed formula",
-  "Tier 3: 7-signature signed ensemble",
   "Tier 2a: Signed gene-set (>=60% coverage)",
   "Tier 2b: Unsigned exploratory gene-set (>=60% coverage)",
-  "Selected locked ML model"
+  "Tier 3: 7-signature signed ensemble"
 )), -tiered_df$AUROC), ]
 fwrite_tsv(tiered_df, file.path(tiered_dir, "tiered_primary_benchmark.tsv"))
 
@@ -457,7 +457,7 @@ audit_df <- data.frame(
   exact_formula_available = c(TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE),
   reproducibility_note = c(
     "Exact arithmetic (GBP5 + DUSP3)/2 - KLF2 verified in Sweeney 2016 / Warsinske 2019 / Turner 2020; evaluable on 5 external families (n=746; KLF2 absent in GSEBruno).",
-    "Exact arithmetic GBP6 + PRDM1 - TMCC1 - ARG1 verified in Gliddon 2021 / Turner 2020; evaluable on 5 external families (n=746).",
+    "Exact arithmetic GBP6 + PRDM1 - TMCC1 - ARG1 verified in Gliddon 2021 / Turner 2020; evaluable on 5 external families (n=746; GBP6 and TMCC1 absent in GSEBruno).",
     "Exact arithmetic FCGR1A + C1QB - ZNF296 verified in Gliddon 2021 / Turner 2020; developed for TB vs LTBI (contextual comparator; n=827, 6 families).",
     "Original Hoang 2021 appendix retrains LDA across splits without a frozen coefficient vector; furthermore only 1/3 genes (GBP5) mapped in task universe (33.3% < 60% threshold), so excluded from primary comparison.",
     "Original score is an ensemble of 16 junction-level splice-variant qPCR/RNA-seq pairwise ratios (not reproducible from gene-level microarray/RNA-seq summaries); 15/16 genes mapped as gene-set approximation.",
@@ -467,7 +467,7 @@ audit_df <- data.frame(
     "Original Kaforou 2013 uses Disease Risk Score (sum up - sum down on platform-specific probes); approximated by signed mean-rank across 35/50 mapped genes.",
     "Original Kaforou 2013 DRS on platform-specific probes; approximated by signed mean-rank across 27/40 mapped genes.",
     "Original Kaforou 2013 DRS (TB vs LTBI); approximated by signed mean-rank across 21/25 mapped genes.",
-    "Original Anderson 2014 DRS on pediatric cohorts (overlap with GSE39939/GSE39940); approximated by signed mean-rank across 32/49 mapped genes.",
+    "Original Anderson 2014 DRS on pediatric cohorts (discovery overlap with GSE39940 excluded in primary overlap-free benchmark; GSE39939 was the independent Kenyan validation site); approximated by signed mean-rank across 32/49 mapped genes.",
     "Original Anderson 2014 DRS; approximated by signed mean-rank across 26/41 mapped genes.",
     "Registry provides unsigned 4-gene list without frozen cross-platform coefficients; 3/4 genes mapped.",
     "Registry provides signed 7-gene list without frozen coefficients; 6/7 genes mapped."

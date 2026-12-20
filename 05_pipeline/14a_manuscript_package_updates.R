@@ -100,9 +100,9 @@ if (stage == "post_sync") {
   flow$primary_exclusion_n <- ifelse(flow$split == "external_validation", flow$primary_task_ready_n - flow$primary_final_evaluated_n, NA_integer_)
   flow$expanded_exclusion_n <- ifelse(flow$split == "external_validation", flow$expanded_task_ready_n - flow$expanded_final_evaluated_n, NA_integer_)
   flow$primary_exclusion_reason <- ifelse(is.na(flow$primary_exclusion_n), "not_applicable",
-    ifelse(flow$primary_exclusion_n > 0, "phenotype-eligible but absent from locked prediction outputs after expression/signature feature filtering", "no_attrition"))
+    ifelse(flow$primary_exclusion_n > 0, "upstream technical-replicate collapse in GSE89403 (216/266 baseline-eligible records to 108/129 unique assays)", "no_attrition"))
   flow$expanded_exclusion_reason <- ifelse(is.na(flow$expanded_exclusion_n), "not_applicable",
-    ifelse(flow$expanded_exclusion_n > 0, "phenotype-eligible but absent from locked prediction outputs after expression/signature feature filtering", "no_attrition"))
+    ifelse(flow$expanded_exclusion_n > 0, "upstream technical-replicate collapse in GSE89403 (216/266 baseline-eligible records to 108/129 unique assays)", "no_attrition"))
   write_tsv_atomic(flow, "manuscript/tables/Supplementary_Table_sample_flow_by_family.tsv")
 
   primary_n <- sum(flow$primary_final_evaluated_n[flow$split == "external_validation"], na.rm = TRUE)

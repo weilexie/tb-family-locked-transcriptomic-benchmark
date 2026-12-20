@@ -7,7 +7,6 @@
 # Local dependency/cache folders
 renv/library/
 renv/staging/
-renv/sandbox/
 cache/
 .cache/
 

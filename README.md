@@ -4,7 +4,7 @@ Analysis code for the Intelligent Healthcare manuscript: cohort-family-locked va
 
 Public expression matrices come from `curatedTBData` 2.4.0 (`assay_curated`) via ExperimentHub. Source GEO accessions are listed in Supplementary Table S1.
 
-## Frozen split and seed
+## Locked split and seed
 
 - Primary random seed: `20260501` (`01_config/config.yml`, `01_config/external_validation_lockfile.json`)
 - Family lock date: 2026-05-01
@@ -45,4 +45,4 @@ Folders are numbered in run order. `03_data_curated/` is created by `prepare_dat
   - `16_sample_flow_reconciliation.R` sample-flow reconciliation, `17_rank_pair_decomposition.py` rank-pair decomposition, `18_published_fixed_formulas.R` published fixed formulas, `19_conditional_permutation_test.R` 10,000-permutation test, `20_sensitivity_and_tiered_benchmark.R` stricter cohort-family grouping, tiered coverage-filtered (>=60%) reference benchmark, mixed-phenotype-only development exploratory refit, and per-family ATB prevalence
 - `06_supplementary_tables/`: S1–S8. S2 includes `strict_family_crosswalk`, `strict_family_oracle`, and `per_family_ATB_prevalence`. S3 includes `published_formula_same_lock`, `tiered_primary_benchmark`, `low_coverage_excluded`, and `formula_reproducibility`. S5 includes strict 5-family sensitivity and 3-mixed-family exploratory refit worksheets. S8 retains all 16 prespecified selective-prediction states (primary elastic-net Sens>=0.90 was infeasible in development).
 
-Nested cross-validation is not in this deposit. The second model role is penalized-linear (primary elastic-net, expanded ridge).
+Each task retains two locked model roles: overall best performance (primary signature-score SVM; expanded random forest) and penalized-linear (primary elastic-net; expanded ridge logistic regression).
