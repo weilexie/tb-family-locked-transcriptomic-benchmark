@@ -1,4 +1,4 @@
-"""Exact rank-pair summaries of the submitted, frozen external predictions.
+"""Exact rank-pair summaries of the submitted, locked external predictions.
 
 The within/cross-family identity decomposes the AUROC statistic, not biological
 and confounding effects. Conditional permutation expectations are descriptive;

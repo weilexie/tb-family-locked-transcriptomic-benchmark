@@ -49,7 +49,7 @@ summary <- data.frame(
   stringsAsFactors = FALSE
 )
 write_tsv_atomic(summary, file.path(out_dir, "conditional_permutation_test.tsv"))
-write_tsv_atomic(data.frame(iteration = seq_len(n_perm), permuted_AUROC = null_auc),
-                 gzfile(file.path(out_dir, "conditional_permutation_null_distribution.tsv.gz")))
-stopifnot(identical(lock_hash, unname(tools::md5sum(lock_path))))
+null_path <- file.path(out_dir, "conditional_permutation_null_distribution.tsv.gz")
+write_tsv_atomic(data.frame(iteration = seq_len(n_perm), permuted_AUROC = null_auc), null_path)
+stopifnot(file.exists(null_path), file.info(null_path)$size > 1000L, identical(lock_hash, unname(tools::md5sum(lock_path))))
 print(summary)

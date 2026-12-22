@@ -68,6 +68,9 @@ project_path_one <- function(path) {
 project_path <- function(...) {
   args <- list(...)
   if (length(args) == 0) return(Sys.getenv("TBML_PROJECT_ROOT", unset = getwd()))
+  if (!all(vapply(args, is.character, logical(1)))) {
+    stop("project_path expects character path strings.", call. = FALSE)
+  }
   if (length(args) == 1 && length(args[[1]]) > 1) {
     return(vapply(args[[1]], project_path_one, character(1), USE.NAMES = FALSE))
   }

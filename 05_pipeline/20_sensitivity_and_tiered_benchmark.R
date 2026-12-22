@@ -8,8 +8,7 @@ t_start <- proc.time()[3]
 rev_root <- normalizePath(Sys.getenv("TBML_PROJECT_ROOT", unset = getwd()), winslash = "/")
 Sys.setenv(TBML_PROJECT_ROOT = rev_root)
 setwd(rev_root)
-fn_dir <- if (dir.exists("04_R_functions")) "04_R_functions" else "04_reusable_R_functions"
-source(file.path(fn_dir, "00_load_all.R"))
+source(file.path("04_R_functions", "00_load_all.R"))
 
 fread_df <- function(p) as.data.frame(data.table::fread(p, nThread = 4))
 fwrite_tsv <- function(df, p) {

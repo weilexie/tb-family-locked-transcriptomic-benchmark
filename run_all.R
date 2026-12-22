@@ -87,14 +87,28 @@ if (mode == "prepare_data") {
     "scripts/10_ml_final_ensemble_enhancement.R",
     "scripts/11_ml_final_operating_points.R",
     "scripts/12_generalization_stress_test.R",
-    "scripts/13_generalization_stress_test_enhancements.R"
+    "scripts/13_generalization_stress_test_enhancements.R",
+    "scripts/13b_build_manuscript_summary_tables.R"
   )) run_script(s)
 } else if (mode == "stress_test") {
   run_script("scripts/12_generalization_stress_test.R")
   run_script("scripts/13_generalization_stress_test_enhancements.R")
+  run_script("scripts/13b_build_manuscript_summary_tables.R")
 } else if (mode == "manuscript_final") {
-  if (!file.exists(project_path("results/04_supplementary_analyses/sample_mapping/Table1_included_cohorts_reconciled.tsv")) &&
-      file.exists(project_path("manuscript/tables/Table1_included_cohorts.tsv"))) {
+  summary_prereqs <- c(
+    "manuscript/tables/Table1_included_cohorts.tsv",
+    "manuscript/tables/Supplementary_Table_locked_external_performance.tsv",
+    "results/ml_final/calibrated_operating_points_external.tsv",
+    "results/ml_final/selective_prediction_error_asymmetry.tsv",
+    "results/ml_final/selective_prediction_family_level_coverage.tsv",
+    "results/ml_final/all_model_development_external_evaluation.tsv",
+    "results/ml_final/paired_family_bootstrap_model_differences.tsv",
+    "manuscript/tables/Supplementary_Table_paired_family_bootstrap_model_differences.tsv"
+  )
+  if (!all(file.exists(project_path(summary_prereqs)))) {
+    run_script("scripts/13b_build_manuscript_summary_tables.R")
+  }
+  if (!file.exists(project_path("results/04_supplementary_analyses/sample_mapping/Table1_included_cohorts_reconciled.tsv"))) {
     run_script("scripts/16_sample_flow_reconciliation.R")
   }
   if (!file.exists(project_path("results/04_supplementary_analyses/reference_signatures/published_fixed_formula_scores.tsv.gz"))) {
@@ -102,6 +116,10 @@ if (mode == "prepare_data") {
   }
   if (!file.exists(project_path("results/05_sensitivity_analyses/02_tiered_reference_benchmark/tiered_primary_benchmark.tsv"))) {
     run_script("scripts/20_sensitivity_and_tiered_benchmark.R")
+  }
+  if (file.exists(project_path("results/04_supplementary_analyses/statistics/conditional_permutation_expectation.tsv")) &&
+      !file.exists(project_path("results/04_supplementary_analyses/statistics/conditional_permutation_null_distribution.tsv.gz"))) {
+    run_script("scripts/19_conditional_permutation_test.R")
   }
   run_script("scripts/14_refresh_manuscript_assets.R")
 }
