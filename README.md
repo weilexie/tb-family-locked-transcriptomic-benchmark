@@ -12,7 +12,7 @@ Public expression matrices come from `curatedTBData` 2.4.0 (`assay_curated`) via
 - Combination-wise locked-external evaluation uses `20260501 + i`
 - 1,000-repetition permutation negative controls in script 13 use `20260502`
 - Formal 10,000-permutation primary conditional null test in script 19 uses `20261103`
-- Strict family-grouping sensitivity resampling and mixed-family exploratory refits in script 20 use `20261214`
+- Mixed-family exploratory refits in script 20 use `20260501 + i`; strict family-grouping sensitivity resampling (bootstrap and conditional permutation tests) uses `20261214`
 
 Do not overwrite the lockfile (`overwrite_external_validation_lockfile: false`).
 

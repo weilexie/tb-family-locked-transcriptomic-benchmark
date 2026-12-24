@@ -171,6 +171,11 @@ t1_rec <- fread_df("07_results/04_supplementary_analyses/sample_mapping/Table1_i
 # to the prespecified primary seed-20260501 locked tables for exact cross-table parity
 canon_fc <- fread_df("07_results/03_ml_final/family_cluster_bootstrap_ci.tsv")
 canon_pd <- fread_df("07_results/03_ml_final/paired_family_bootstrap_model_differences.tsv")
+if ("interpretation" %in% names(canon_pd)) {
+  fix_inv <- is.finite(canon_pd$delta_AUROC_ci_low) & canon_pd$delta_AUROC_ci_low > 0 &
+    canon_pd$interpretation == "reference_higher_AUROC_CI_excludes_zero"
+  canon_pd$interpretation[fix_inv] <- "final_model_AUROC_higher_on_shared_external_families"
+}
 
 # Strict family mapping (biologically and technically stricter grouping)
 strict_map <- function(fam) {

@@ -570,6 +570,30 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
       } else {
         "AUROC_delta_CI_crosses_zero_or_is_unstable"
       }
+      impl_basis <- if (identical(mb_name, "Sweeney_OD_3")) {
+        "signed_mean_rank_approximation_only; exact_formula_delta_is_-0.047_CI_-0.090_to_-0.005_in_S3_Table2"
+      } else if (identical(mb_name, "Hoang_OD_3")) {
+        "unsigned_mean_rank_exploratory_1of3_genes_33.3pct"
+      } else if (identical(mb_name, "Hoang_OD_20")) {
+        "unsigned_mean_rank_exploratory_12of20_genes_60.0pct"
+      } else if (identical(mb_name, "Hoang_OD_13")) {
+        if (identical(task, "primary_ATB_vs_OD")) "unsigned_mean_rank_exploratory_10of13_76.9pct" else "unsigned_mean_rank_exploratory_9of13_69.2pct"
+      } else if (grepl("ensemble", mb_layer)) {
+        "7_signature_signed_ensemble_see_S3"
+      } else if (grepl("signature", mb_layer)) {
+        "gene_set_approximation_see_S3"
+      } else {
+        "locked_ML_model"
+      }
+      cmp_status <- if (identical(mb_name, "Hoang_OD_3")) {
+        "excluded_low_coverage_below_60pct_exploratory"
+      } else if (identical(mb_name, "Sweeney_OD_3")) {
+        "gene_set_approx_distinct_from_Tier1_exact_formula"
+      } else if (mb_name %in% c("Hoang_OD_20", "Hoang_OD_13")) {
+        "included_exploratory_unsigned_ge60pct"
+      } else {
+        "included_standard_comparison"
+      }
       pair_rows[[length(pair_rows) + 1L]] <- data.frame(
         task = task,
         model_a = ref_model,
@@ -591,6 +615,8 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
         delta_Brier_ci_low = res$db_lo,
         delta_Brier_ci_high = res$db_hi,
         interpretation = interp,
+        implementation_basis = impl_basis,
+        primary_comparison_status = cmp_status,
         stringsAsFactors = FALSE
       )
     }
@@ -635,6 +661,8 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
           delta_Brier_ci_low = res$db_lo,
           delta_Brier_ci_high = res$db_hi,
           interpretation = interp,
+          implementation_basis = "development_selected_ml_ensemble",
+          primary_comparison_status = "included_standard_comparison",
           stringsAsFactors = FALSE
         )
       }

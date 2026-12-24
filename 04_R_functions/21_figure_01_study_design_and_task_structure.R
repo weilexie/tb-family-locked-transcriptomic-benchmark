@@ -9,7 +9,7 @@ sf_plot_figure1 <- function() {
       "Two diagnostic\ntasks",
       "Locked external\nbenchmark"
     ),
-    sublabel = c("50 studies\n6074 samples", "ATB / OD / LTBI / HC", "families locked\nas units", "primary and\nexpanded", "reference signatures\n+ ML models"),
+    sublabel = c("50 studies\n6,074 records", "ATB / OD / LTBI / HC", "families locked\nas units", "primary and\nexpanded", "reference signatures\n+ ML models"),
     x = 1:5,
     y = 1,
     stringsAsFactors = FALSE
@@ -61,7 +61,7 @@ sf_plot_figure1 <- function() {
     ggplot2::scale_colour_manual(values = c("Primary" = sf_cols$primary, "Expanded" = sf_cols$expanded), guide = "none") +
     ggplot2::scale_fill_manual(values = c("Primary" = sf_cols$primary_light, "Expanded" = sf_cols$expanded_light), guide = "none") +
     ggplot2::coord_cartesian(xlim = c(.88, 3.16), ylim = c(0, max(count_long$n) * 1.13), clip = "off") +
-    ggplot2::labs(x = NULL, y = "Samples") +
+    ggplot2::labs(x = NULL, y = "Records / unique assays") +
     sf_theme(7.0) +
     ggplot2::theme(
       panel.border = ggplot2::element_blank(),
