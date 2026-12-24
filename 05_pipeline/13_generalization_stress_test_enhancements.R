@@ -1213,7 +1213,16 @@ for (i in seq_len(nrow(selected))) {
       within_family_permutation_AUROC_q025 = if (nrow(perm) > 0) perm$AUROC_q025[1] else NA_real_,
       within_family_permutation_AUROC_q975 = if (nrow(perm) > 0) perm$AUROC_q975[1] else NA_real_,
       analysis_scope = "post_hoc_regrouping_no_model_refit",
-      stability_note = "supports sensitivity of family-structure summaries; not a full model-refit family-definition rerun",
+      stability_note = if (identical(best_ref, "Hoang_OD_3")) {
+        "supports sensitivity of family-structure summaries; not a full model-refit family-definition rerun; legacy best_reference_signature Hoang_OD_3 (1/3 genes mapped, 33.3%) is low-coverage exploratory and excluded from primary Table 2 comparison (see S3::tiered_primary_benchmark)"
+      } else {
+        "supports sensitivity of family-structure summaries; not a full model-refit family-definition rerun"
+      },
+      best_reference_comparison_status = if (identical(best_ref, "Hoang_OD_3")) {
+        "excluded_low_coverage_below_60pct_exploratory"
+      } else {
+        "included_Tier3_signed_7_ensemble"
+      },
       stringsAsFactors = FALSE
     )
   }

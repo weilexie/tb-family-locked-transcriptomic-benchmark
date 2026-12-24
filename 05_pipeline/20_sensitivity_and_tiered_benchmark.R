@@ -416,7 +416,7 @@ tier_rows[[length(tier_rows) + 1L]] <- eval_comparator_row("Selected locked ML m
 tiered_df <- do.call(rbind, tier_rows)
 hit_svm <- canon_fc[canon_fc$task == "primary_ATB_vs_OD" & canon_fc$selected_role == "best_performance", , drop = FALSE]
 hit_en  <- canon_fc[canon_fc$task == "primary_ATB_vs_OD" & canon_fc$selected_role == "best_sparse", , drop = FALSE]
-hit_ens <- canon_pd[canon_pd$task == "primary_ATB_vs_OD" & canon_pd$model_a_layer == "final_best_performance" & canon_pd$model_b %in% c("mean_top10_published_signatures", "mean_top10_reference_signatures"), , drop = FALSE]
+hit_ens <- canon_pd[canon_pd$task == "primary_ATB_vs_OD" & canon_pd$model_a_layer == "final_best_performance" & canon_pd$model_b %in% c("mean_top10_published_signatures", "mean_top10_reference_signatures", "mean_7_signed_reference_signatures"), , drop = FALSE]
 if (nrow(hit_svm) >= 1L) {
   ix <- which(tiered_df$comparator_id == "Signature_score_SVM")
   tiered_df$ci_6fam_low[ix]  <- as.numeric(hit_svm$AUROC_ci_low[1])

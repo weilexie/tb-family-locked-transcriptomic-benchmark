@@ -566,18 +566,22 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
       interp <- if (is.finite(res$da_lo) && res$da_lo > 0) {
         "final_model_AUROC_higher_on_shared_external_families"
       } else if (is.finite(res$da_hi) && res$da_hi < 0) {
-        "comparator_AUROC_higher_on_shared_external_families"
+        "comparator_higher_AUROC_CI_excludes_zero"
       } else {
         "AUROC_delta_CI_crosses_zero_or_is_unstable"
       }
       impl_basis <- if (identical(mb_name, "Sweeney_OD_3")) {
-        "signed_mean_rank_approximation_only; exact_formula_delta_is_-0.047_CI_-0.090_to_-0.005_in_S3_Table2"
+        if (identical(task, "primary_ATB_vs_OD")) {
+          "signed_mean_rank_approximation_only; exact_formula_delta_is_-0.047_CI_-0.090_to_-0.005_in_S3_Table2"
+        } else {
+          "signed_mean_rank_approximation_only_expanded_task"
+        }
       } else if (identical(mb_name, "Hoang_OD_3")) {
         "unsigned_mean_rank_exploratory_1of3_genes_33.3pct"
       } else if (identical(mb_name, "Hoang_OD_20")) {
         "unsigned_mean_rank_exploratory_12of20_genes_60.0pct"
       } else if (identical(mb_name, "Hoang_OD_13")) {
-        if (identical(task, "primary_ATB_vs_OD")) "unsigned_mean_rank_exploratory_10of13_76.9pct" else "unsigned_mean_rank_exploratory_9of13_69.2pct"
+        if (identical(task, "primary_ATB_vs_OD")) "unsigned_mean_rank_exploratory_10of13_genes_76.9pct" else "unsigned_mean_rank_exploratory_9of13_genes_69.2pct"
       } else if (grepl("ensemble", mb_layer)) {
         "7_signature_signed_ensemble_see_S3"
       } else if (grepl("signature", mb_layer)) {
@@ -636,7 +640,7 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
         interp <- if (is.finite(res$da_lo) && res$da_lo > 0) {
           "final_model_AUROC_higher_on_shared_external_families"
         } else if (is.finite(res$da_hi) && res$da_hi < 0) {
-          "comparator_AUROC_higher_on_shared_external_families"
+          "comparator_higher_AUROC_CI_excludes_zero"
         } else {
           "AUROC_delta_CI_crosses_zero_or_is_unstable"
         }
@@ -671,7 +675,17 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
   paired_df <- do.call(rbind, pair_rows)
   paired_df <- paired_df[order(paired_df$task, paired_df$delta_AUROC), , drop = FALSE]
   write_tsv_atomic(paired_df, file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"))
-  mlfinal_write_display_tsv(paired_df, file.path(man_table_dir, "Supplementary_Table_paired_family_bootstrap_model_differences.tsv"))
+  paired_disp <- mlfinal_sanitize_terms(paired_df)
+  for (col_nm in c("model_b", "model_b_layer", "comparator_reason")) {
+    if (col_nm %in% names(paired_disp)) {
+      paired_disp[[col_nm]] <- gsub("mean_top10_reference_signatures", "mean_7_signed_reference_signatures", paired_disp[[col_nm]], fixed = TRUE)
+      paired_disp[[col_nm]] <- gsub("max_top10_reference_signatures", "max_7_signed_reference_signatures", paired_disp[[col_nm]], fixed = TRUE)
+      paired_disp[[col_nm]] <- gsub("logistic_top10_reference_signatures", "logistic_7_signed_reference_signatures", paired_disp[[col_nm]], fixed = TRUE)
+      paired_disp[[col_nm]] <- gsub("final_best_sparse", "final_penalized_linear", paired_disp[[col_nm]], fixed = TRUE)
+      paired_disp[[col_nm]] <- gsub("development_top10", "development_signed_7", paired_disp[[col_nm]], fixed = TRUE)
+    }
+  }
+  write_tsv_atomic(paired_disp, file.path(man_table_dir, "Supplementary_Table_paired_family_bootstrap_model_differences.tsv"))
   message(sprintf("Built paired_family_bootstrap_model_differences.tsv (%d rows)", nrow(paired_df)))
 }
 
