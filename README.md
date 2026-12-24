@@ -10,7 +10,9 @@ Public expression matrices come from `curatedTBData` 2.4.0 (`assay_curated`) via
 - Family lock date: 2026-05-01
 - Family-grouped 5-fold CV and model fitting use `20260501`
 - Combination-wise locked-external evaluation uses `20260501 + i`
-- Permutation negative controls in script 13 use `20260502`
+- 1,000-repetition permutation negative controls in script 13 use `20260502`
+- Formal 10,000-permutation primary conditional null test in script 19 uses `20261103`
+- Strict family-grouping sensitivity resampling and mixed-family exploratory refits in script 20 use `20261214`
 
 Do not overwrite the lockfile (`overwrite_external_validation_lockfile: false`).
 
@@ -43,6 +45,6 @@ Folders are numbered in run order. `03_data_curated/` is created by `prepare_dat
   - `09`–`13` verification, ensembles, operating points, stress tests (`13b_build_manuscript_summary_tables.R` derives Table 1, calibrated operating points, selective-prediction asymmetry/coverage, and paired family-cluster bootstrap summaries)
   - `14_refresh_manuscript_assets.R` calls `14a_manuscript_package_updates.R`, then `15`, and rebuilds submission figures
   - `16_sample_flow_reconciliation.R` sample-flow reconciliation, `17_rank_pair_decomposition.py` exact rank-pair decomposition (run via `python 05_pipeline/17_rank_pair_decomposition.py` before script `19`), `18_published_fixed_formulas.R` published fixed formulas, `19_conditional_permutation_test.R` 10,000-permutation conditional null test, `20_sensitivity_and_tiered_benchmark.R` stricter cohort-family grouping, tiered coverage-filtered (>=60%) reference benchmark, mixed-phenotype-only development exploratory refit, and per-family ATB prevalence
-- `06_supplementary_tables/`: S1–S8. S2 includes `strict_family_crosswalk`, `strict_family_oracle`, and `per_family_ATB_prevalence`. S3 includes `published_formula_same_lock`, `tiered_primary_benchmark`, `low_coverage_excluded`, and `formula_reproducibility`. S5 includes strict 5-family sensitivity and 3-mixed-family exploratory refit worksheets. S8 retains all 16 prespecified selective-prediction states (primary elastic-net Sens>=0.90 was infeasible in development).
+- `06_supplementary_tables/`: S1–S8. S2 includes `strict_family_crosswalk`, `strict_family_oracle`, and `per_family_ATB_prevalence`. S3 includes `published_formula_same_lock`, `tiered_primary_benchmark`, `low_coverage_excluded`, and `formula_reproducibility`. S5 includes the primary 6-family 10,000-permutation conditional null test (`primary_10k_cond_perm`), strict 5-family sensitivity (10,000 permutations for primary SVM, 2,000 for other selected models), and 3-mixed-family exploratory refit worksheets. S8 retains all 16 prespecified selective-prediction states (primary elastic-net Sens>=0.90 was infeasible in development).
 
 Each task retains two locked model roles: overall best performance (primary signature-score SVM; expanded random forest) and penalized-linear (primary elastic-net; expanded ridge logistic regression).
