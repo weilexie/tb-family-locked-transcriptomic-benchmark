@@ -10,7 +10,7 @@ Public expression matrices come from `curatedTBData` 2.4.0 (`assay_curated`) via
 - Family lock date: 2026-05-01
 - Family-grouped 5-fold CV and model fitting use `20260501`
 - Combination-wise locked-external evaluation uses `20260501 + i`
-- 1,000-repetition permutation negative controls in script 13 use `20260502`
+- 1,000-repetition permutation negative controls in script 13 use `20260502`; single-model family-cluster CIs in script 13 use `n_boot = 1,000` (`seed = 20260502`), whereas paired family-cluster delta CIs in script `13b` reproduce the archived comparison table (`n_boot = 200`, `seed = 20260504 + j`, with `[1e-6, 1 - 1e-6]` probability clipping inside the Brier-delta bootstrap loop)
 - Formal 10,000-permutation primary conditional null test in script 19 uses `20261103`
 - Mixed-family exploratory refits in script 20 use `20260501 + i`; strict family-grouping sensitivity resampling (bootstrap and conditional permutation tests) uses `20261214`
 

@@ -414,7 +414,12 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
   sig_scores <- read_tsv("results/benchmark/signature_scores_by_sample.tsv.gz")
   overlap <- read_tsv("results/benchmark/signature_training_overlap_by_study.tsv")
   overlap$overlap_key <- paste(overlap$signature_id, overlap$cohort_family, sep = "__")
-  h2h <- read_tsv(file.path(out_dir, "published_signature_locked_external_head_to_head.tsv"))
+  h2h_ref_path <- file.path(out_dir, "reference_signature_locked_external_head_to_head.tsv")
+  h2h <- if (file.exists(project_path(h2h_ref_path))) {
+    read_tsv(h2h_ref_path)
+  } else {
+    read_tsv(file.path(out_dir, "published_signature_locked_external_head_to_head.tsv"))
+  }
   ov_bench <- if (file.exists(project_path(file.path(out_dir, "overlap_aware_signature_benchmark.tsv")))) {
     read_tsv(file.path(out_dir, "overlap_aware_signature_benchmark.tsv"))
   } else {
@@ -435,7 +440,9 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
     (sum(r[y_bin == 1L]) - n1 * (n1 + 1) / 2) / (n1 * n0)
   }
 
-  n_boot <- config$metrics$bootstrap_n %||% 1000L
+  # Paired family-cluster differences reproduce the canonical locked table (n_boot = 200,
+  # seed = 20260504 + within-task comparator index j); single-model CIs use n_boot = 1000 (seed = 20260502).
+  n_boot <- 200L
   boot_paired_diff <- function(df, seed = 20260502L) {
     fams <- sort(unique(df$cohort_family))
     ma <- compute_binary_metrics(df$true_label, df$score_a)
@@ -462,7 +469,10 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
       c(
         da = fast_roc_auc(yb, sa) - fast_roc_auc(yb, sb),
         dp = compute_pr_auc(yb, sa) - compute_pr_auc(yb, sb),
-        db = mean((yb - sa)^2, na.rm = TRUE) - mean((yb - sb)^2, na.rm = TRUE)
+        # Match archived S5 bootstrap Brier-delta clipping ([1e-6, 1 - 1e-6]);
+        # point-estimate delta_Brier above uses compute_binary_metrics() unclipped.
+        db = mean((yb - pmin(pmax(sa, 1e-6), 1 - 1e-6))^2, na.rm = TRUE) -
+          mean((yb - pmin(pmax(sb, 1e-6), 1 - 1e-6))^2, na.rm = TRUE)
       )
     })
     list(
@@ -562,7 +572,7 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
         by = "standard_sample_id"
       )
       if (nrow(m) < 10L) next
-      res <- boot_paired_diff(m, seed = 20260502L + j)
+      res <- boot_paired_diff(m, seed = 20260504L + j)
       interp <- if (is.finite(res$da_lo) && res$da_lo > 0) {
         "final_model_AUROC_higher_on_shared_external_families"
       } else if (is.finite(res$da_hi) && res$da_hi < 0) {
@@ -605,7 +615,7 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
         model_b = mb_name,
         model_b_layer = mb_layer,
         model_b_evaluation_scope = scope,
-        comparator_reason = row$selection_basis,
+        comparator_reason = if ("comparator_reason" %in% names(row) && nzchar(as.character(row$comparator_reason))) as.character(row$comparator_reason) else as.character(row$selection_basis),
         n_shared_samples = nrow(m),
         n_shared_families = length(unique(m$cohort_family)),
         delta_AUROC = res$da,
