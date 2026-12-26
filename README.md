@@ -10,9 +10,9 @@ Public expression matrices come from `curatedTBData` 2.4.0 (`assay_curated`) via
 - Family lock date: 2026-05-01
 - Family-grouped 5-fold CV and model fitting use `20260501`
 - Combination-wise locked-external evaluation uses `20260501 + i`
-- 1,000-repetition permutation negative controls in script 13 use `20260502`; single-model family-cluster CIs in script 13 use `n_boot = 1,000` (`seed = 20260502`), whereas paired family-cluster delta CIs in script `13b` reproduce the archived comparison table (`n_boot = 200`, `seed = 20260504 + j`, with `[1e-6, 1 - 1e-6]` probability clipping inside the Brier-delta bootstrap loop)
-- Formal 10,000-permutation primary conditional null test in script 19 uses `20261103`
-- Mixed-family exploratory refits in script 20 use `20260501 + i`; strict family-grouping sensitivity resampling (bootstrap and conditional permutation tests) uses `20261214`
+- 1,000-repetition permutation negative controls in script 13 use `20260502`; single-model family-cluster CIs in script 13 use `n_boot = 1,000` (`seed = 20260502`). Paired family-cluster delta CIs in script `13b` use exact enumeration of all size-G family multisets, multinomial sampling-probability weights, and weighted empirical 2.5th-97.5th percentiles (126 multisets for five families and 462 for six), so no paired bootstrap seed is required. Brier-delta calculations retain `[1e-6, 1 - 1e-6]` probability clipping.
+- Formal 10,000-permutation primary conditional null test in script 19 uses `20261103`. Single-model fixed-formula CIs in script 18 use 1,000 family-cluster bootstrap draws with that seed, whereas their paired model-minus-formula intervals use exact multinomial-weighted family-multiset enumeration.
+- Mixed-family exploratory refits in script 20 use `20260501 + i`; single-model strict family-grouping sensitivity resampling (bootstrap and conditional permutation tests) uses `20261214`. Standard and strict paired delta intervals in script 20 use the same exact probability-weighted family-multiset enumeration as script `13b` and are seed-independent.
 
 Do not overwrite the lockfile (`overwrite_external_validation_lockfile: false`).
 
@@ -42,7 +42,7 @@ Folders are numbered in run order. `03_data_curated/` is created by `prepare_dat
 - `05_pipeline/`: scripts in order
   - `00`–`07` prepare data and score reference signatures
   - `08_model_optimization.R` calls `08a` development screen, `08b` locked external validation, `08c` summary
-  - `09`–`13` verification, ensembles, operating points, stress tests (`13b_build_manuscript_summary_tables.R` derives Table 1, calibrated operating points, selective-prediction asymmetry/coverage, and paired family-cluster bootstrap summaries)
+  - `09`–`13` verification, ensembles, operating points, stress tests (`13b_build_manuscript_summary_tables.R` derives Table 1, calibrated operating points, selective-prediction asymmetry/coverage, and exact paired family-cluster interval summaries)
   - `14_refresh_manuscript_assets.R` calls `14a_manuscript_package_updates.R`, then `15`, and rebuilds submission figures
   - `16_sample_flow_reconciliation.R` sample-flow reconciliation, `17_rank_pair_decomposition.py` exact rank-pair decomposition (run via `python 05_pipeline/17_rank_pair_decomposition.py` before script `19`), `18_published_fixed_formulas.R` published fixed formulas, `19_conditional_permutation_test.R` 10,000-permutation conditional null test, `20_sensitivity_and_tiered_benchmark.R` stricter cohort-family grouping, tiered coverage-filtered (>=60%) reference benchmark, mixed-phenotype-only development exploratory refit, and per-family ATB prevalence
 - `06_supplementary_tables/`: S1–S8. S2 includes `strict_family_crosswalk`, `strict_family_oracle`, and `per_family_ATB_prevalence`. S3 includes `published_formula_same_lock`, `tiered_primary_benchmark`, `low_coverage_excluded`, and `formula_reproducibility`. S5 includes the primary 6-family 10,000-permutation conditional null test (`primary_10k_cond_perm`), strict 5-family sensitivity (10,000 permutations for primary SVM, 2,000 for other selected models), and 3-mixed-family exploratory refit worksheets. S8 retains all 16 prespecified selective-prediction states (primary elastic-net Sens>=0.90 was infeasible in development).

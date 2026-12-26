@@ -1,7 +1,8 @@
 # Sensitivity, Tiered Reference Benchmark, Mixed-Family Exploratory, and Prevalence Analyses
 # Evaluates stricter cohort-family grouping, coverage-filtered tiered comparators, mixed-phenotype
 # development refits, and per-family ATB prevalence without altering the locked split or primary models.
-# Run from the repository root (primary seed 20260501; sensitivity resampling seed 20261214).
+# Run from the repository root. Single-model sensitivity resampling uses seed 20261214;
+# paired family-cluster intervals use exact multinomial-weighted enumeration.
 
 options(stringsAsFactors = FALSE)
 t_start <- proc.time()[3]
@@ -48,20 +49,51 @@ fam_boot_ci <- function(df, fam_col, score_col, label_col = "true_label", B = 10
   )
 }
 
-paired_boot_ci <- function(df, fam_col, s1, s2, label_col = "true_label", B = 1000L, seed = 20261214L) {
-  set.seed(seed)
-  fams <- sort(unique(df[[fam_col]]))
-  by_fam <- split(df, df[[fam_col]])
-  vals <- numeric(B)
-  for (b in seq_len(B)) {
-    picked <- sample(fams, length(fams), replace = TRUE)
-    d <- do.call(rbind, by_fam[picked])
-    vals[b] <- auc_fast(d[[label_col]], d[[s1]]) - auc_fast(d[[label_col]], d[[s2]])
+family_multisets <- function(g) {
+  out <- vector("list", as.integer(choose(2L * g - 1L, g)))
+  current <- integer(g)
+  n <- 0L
+  fill <- function(k, start) {
+    if (k > g) {
+      n <<- n + 1L
+      out[[n]] <<- current
+      return(invisible(NULL))
+    }
+    for (i in start:g) {
+      current[k] <<- i
+      fill(k + 1L, i)
+    }
+    invisible(NULL)
   }
+  fill(1L, 1L)
+  out
+}
+
+weighted_empirical_quantile <- function(x, w, probs) {
+  ord <- order(x)
+  x <- x[ord]
+  cumulative <- cumsum(w[ord]) / sum(w)
+  vapply(probs, function(p) x[which(cumulative >= p)[1L]], numeric(1))
+}
+
+paired_exact_ci <- function(df, fam_col, s1, s2, label_col = "true_label") {
+  fams <- sort(unique(df[[fam_col]]))
+  g <- length(fams)
+  by_fam <- split(seq_len(nrow(df)), df[[fam_col]])[fams]
+  combinations <- family_multisets(g)
+  weights <- vapply(combinations, function(v) {
+    counts <- tabulate(v, nbins = g)
+    exp(lfactorial(g) - sum(lfactorial(counts)) - g * log(g))
+  }, numeric(1))
+  vals <- vapply(combinations, function(v) {
+    idx <- unlist(by_fam[v], use.names = FALSE)
+    auc_fast(df[[label_col]][idx], df[[s1]][idx]) - auc_fast(df[[label_col]][idx], df[[s2]][idx])
+  }, numeric(1))
+  q <- weighted_empirical_quantile(vals, weights, c(0.025, 0.975))
   c(
     delta = auc_fast(df[[label_col]], df[[s1]]) - auc_fast(df[[label_col]], df[[s2]]),
-    q025 = unname(stats::quantile(vals, 0.025, na.rm = TRUE)),
-    q975 = unname(stats::quantile(vals, 0.975, na.rm = TRUE))
+    q025 = unname(q[1]),
+    q975 = unname(q[2])
   )
 }
 
@@ -345,8 +377,8 @@ eval_comparator_row <- function(tier, id, label, impl, g_map, g_tot, score_vec, 
     pd6 <- c(delta = 0, q025 = NA_real_, q975 = NA_real_)
     pd5 <- c(delta = 0, q025 = NA_real_, q975 = NA_real_)
   } else {
-    pd6 <- paired_boot_ci(m, "cohort_family", "score", "score_comp", B = 1000L, seed = 20261214L)
-    pd5 <- paired_boot_ci(m, "strict_family", "score", "score_comp", B = 1000L, seed = 20261214L)
+    pd6 <- paired_exact_ci(m, "cohort_family", "score", "score_comp")
+    pd5 <- paired_exact_ci(m, "strict_family", "score", "score_comp")
   }
   data.frame(
     tier = tier, comparator_id = id, display_label = label, implementation = impl,

@@ -440,10 +440,35 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
     (sum(r[y_bin == 1L]) - n1 * (n1 + 1) / 2) / (n1 * n0)
   }
 
-  # Paired family-cluster differences reproduce the canonical locked table (n_boot = 200,
-  # seed = 20260504 + within-task comparator index j); single-model CIs use n_boot = 1000 (seed = 20260502).
-  n_boot <- 200L
-  boot_paired_diff <- function(df, seed = 20260502L) {
+  # Paired family-cluster intervals use the exact bootstrap distribution. For G shared
+  # families, every size-G family multiset is enumerated with its multinomial probability.
+  # Single-model CIs remain unchanged (n_boot = 1000, seed = 20260502).
+  family_multisets <- function(g) {
+    out <- vector("list", as.integer(choose(2L * g - 1L, g)))
+    current <- integer(g)
+    n <- 0L
+    fill <- function(k, start) {
+      if (k > g) {
+        n <<- n + 1L
+        out[[n]] <<- current
+        return(invisible(NULL))
+      }
+      for (i in start:g) {
+        current[k] <<- i
+        fill(k + 1L, i)
+      }
+      invisible(NULL)
+    }
+    fill(1L, 1L)
+    out
+  }
+  weighted_empirical_quantile <- function(x, w, probs) {
+    ord <- order(x)
+    x <- x[ord]
+    cumulative <- cumsum(w[ord]) / sum(w)
+    vapply(probs, function(p) x[which(cumulative >= p)[1L]], numeric(1))
+  }
+  exact_paired_diff <- function(df) {
     fams <- sort(unique(df$cohort_family))
     ma <- compute_binary_metrics(df$true_label, df$score_a)
     mb <- compute_binary_metrics(df$true_label, df$score_b)
@@ -460,29 +485,32 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
     y_all <- as_binary(df$true_label)
     sa_all <- as.numeric(df$score_a)
     sb_all <- as.numeric(df$score_b)
-    by_fam <- split(seq_len(nrow(df)), df$cohort_family)
-    set.seed(seed)
-    vals <- replicate(n_boot, {
-      sampled <- sample(fams, length(fams), replace = TRUE)
-      idx <- unlist(by_fam[sampled], use.names = FALSE)
+    g <- length(fams)
+    by_fam <- split(seq_len(nrow(df)), df$cohort_family)[fams]
+    combinations <- family_multisets(g)
+    weights <- vapply(combinations, function(v) {
+      counts <- tabulate(v, nbins = g)
+      exp(lfactorial(g) - sum(lfactorial(counts)) - g * log(g))
+    }, numeric(1))
+    vals <- vapply(combinations, function(v) {
+      idx <- unlist(by_fam[v], use.names = FALSE)
       yb <- y_all[idx]; sa <- sa_all[idx]; sb <- sb_all[idx]
       c(
         da = fast_roc_auc(yb, sa) - fast_roc_auc(yb, sb),
         dp = compute_pr_auc(yb, sa) - compute_pr_auc(yb, sb),
-        # Match archived S5 bootstrap Brier-delta clipping ([1e-6, 1 - 1e-6]);
-        # point-estimate delta_Brier above uses compute_binary_metrics() unclipped.
+        # Retain the established Brier interval calculation; point estimates remain unclipped.
         db = mean((yb - pmin(pmax(sa, 1e-6), 1 - 1e-6))^2, na.rm = TRUE) -
           mean((yb - pmin(pmax(sb, 1e-6), 1 - 1e-6))^2, na.rm = TRUE)
       )
-    })
+    }, numeric(3))
+    da_q <- weighted_empirical_quantile(vals["da", ], weights, c(0.025, 0.975))
+    dp_q <- weighted_empirical_quantile(vals["dp", ], weights, c(0.025, 0.975))
+    db_q <- weighted_empirical_quantile(vals["db", ], weights, c(0.025, 0.975))
     list(
       da = obs_da, dp = obs_dp, db = obs_db, ds = obs_ds,
-      da_lo = as.numeric(stats::quantile(vals["da", ], 0.025, na.rm = TRUE)),
-      da_hi = as.numeric(stats::quantile(vals["da", ], 0.975, na.rm = TRUE)),
-      dp_lo = as.numeric(stats::quantile(vals["dp", ], 0.025, na.rm = TRUE)),
-      dp_hi = as.numeric(stats::quantile(vals["dp", ], 0.975, na.rm = TRUE)),
-      db_lo = as.numeric(stats::quantile(vals["db", ], 0.025, na.rm = TRUE)),
-      db_hi = as.numeric(stats::quantile(vals["db", ], 0.975, na.rm = TRUE))
+      da_lo = da_q[1], da_hi = da_q[2],
+      dp_lo = dp_q[1], dp_hi = dp_q[2],
+      db_lo = db_q[1], db_hi = db_q[2]
     )
   }
 
@@ -572,7 +600,7 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
         by = "standard_sample_id"
       )
       if (nrow(m) < 10L) next
-      res <- boot_paired_diff(m, seed = 20260504L + j)
+      res <- exact_paired_diff(m)
       interp <- if (is.finite(res$da_lo) && res$da_lo > 0) {
         "final_model_AUROC_higher_on_shared_external_families"
       } else if (is.finite(res$da_hi) && res$da_hi < 0) {
@@ -646,7 +674,7 @@ if (need_file(file.path(out_dir, "paired_family_bootstrap_model_differences.tsv"
           by = "standard_sample_id"
         )
         if (nrow(m) < 10L) next
-        res <- boot_paired_diff(m, seed = 20260602L)
+        res <- exact_paired_diff(m)
         interp <- if (is.finite(res$da_lo) && res$da_lo > 0) {
           "final_model_AUROC_higher_on_shared_external_families"
         } else if (is.finite(res$da_hi) && res$da_hi < 0) {

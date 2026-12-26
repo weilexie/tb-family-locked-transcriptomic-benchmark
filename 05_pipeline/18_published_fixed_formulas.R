@@ -133,6 +133,50 @@ auc <- function(y, s) {
   if (!n1 || !n0) return(NA_real_)
   (sum(rank(s, ties.method = "average")[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0)
 }
+
+family_multisets <- function(g) {
+  out <- vector("list", as.integer(choose(2L * g - 1L, g)))
+  current <- integer(g)
+  n <- 0L
+  fill <- function(k, start) {
+    if (k > g) {
+      n <<- n + 1L
+      out[[n]] <<- current
+      return(invisible(NULL))
+    }
+    for (i in start:g) {
+      current[k] <<- i
+      fill(k + 1L, i)
+    }
+    invisible(NULL)
+  }
+  fill(1L, 1L)
+  out
+}
+
+weighted_empirical_quantile <- function(x, w, probs) {
+  ord <- order(x)
+  x <- x[ord]
+  cumulative <- cumsum(w[ord]) / sum(w)
+  vapply(probs, function(p) x[which(cumulative >= p)[1L]], numeric(1))
+}
+
+paired_exact_ci <- function(d) {
+  families <- sort(unique(d$cohort_family))
+  g <- length(families)
+  by_family <- split(seq_len(nrow(d)), d$cohort_family)[families]
+  combinations <- family_multisets(g)
+  weights <- vapply(combinations, function(v) {
+    counts <- tabulate(v, nbins = g)
+    exp(lfactorial(g) - sum(lfactorial(counts)) - g * log(g))
+  }, numeric(1))
+  deltas <- vapply(combinations, function(v) {
+    idx <- unlist(by_family[v], use.names = FALSE)
+    auc(d$true_label[idx], d$score_model[idx]) - auc(d$true_label[idx], d$score_reference[idx])
+  }, numeric(1))
+  weighted_empirical_quantile(deltas, weights, c(0.025, 0.975))
+}
+
 perf <- function(d) {
   d <- d[is.finite(d$score), , drop = FALSE]
   data.frame(n = nrow(d), n_ATB = sum(d$true_label == "ATB"), n_nonATB = sum(d$true_label != "ATB"),
@@ -183,9 +227,10 @@ for (task in tasks) for (sig in names(specs)) {
       idx <- unlist(lapply(f, function(x) which(d$cohort_family == x)), use.names = FALSE)
       c(auc(d$true_label[idx], d$score_model[idx]), auc(d$true_label[idx], d$score_reference[idx]))
     })
-    deltas <- boot[1, ] - boot[2, ]
+    # Retain the original 1,000-draw single-model formula interval and random sequence.
+    # Paired deltas use the exact multinomial-weighted family-multiset distribution.
     qr <- quantile(boot[2, ], c(.025, .975), na.rm = TRUE, names = FALSE)
-    qd <- quantile(deltas, c(.025, .975), na.rm = TRUE, names = FALSE)
+    qd <- paired_exact_ci(d)
     paired_rows[[length(paired_rows) + 1]] <- data.frame(
       task = task, selected_role = role, signature_id = sig, n_shared = nrow(d),
       n_ATB = sum(d$true_label == "ATB"), n_families = length(families),
@@ -197,7 +242,7 @@ for (task in tasks) for (sig in names(specs)) {
       selected_model_AUPRC = compute_pr_auc(d$true_label, d$score_model),
       published_formula_AUPRC = compute_pr_auc(d$true_label, d$score_reference),
       bootstrap_repetitions = 1000, seed = 20261103,
-      inference_scope = "Exploratory unadjusted family-cluster intervals; no stable rank, equivalence, or superiority inference")
+      inference_scope = "Single-model formula CI uses 1,000 family-cluster bootstrap draws (seed 20261103); paired delta CI uses exact multinomial-weighted family-multiset enumeration; exploratory unadjusted intervals")
   }
 }
 write_out(do.call(rbind, paired_rows), "same_lock_paired_model_vs_published_formula.tsv")
