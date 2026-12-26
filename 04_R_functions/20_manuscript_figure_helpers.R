@@ -267,7 +267,7 @@ sf_display_model <- function(x) {
   y[y == "stable_top100_plus_signature_scores+ridge_logistic"] <- "Ridge (penalized-linear)"
   y[y == "Penalized-linear expanded model"] <- "Ridge (penalized-linear)"
   y[y == "Penalized-linear primary model"] <- "Penalized-linear primary"
-  y[y == "mean_top10_reference_signatures"] <- "7-signature signed mean ensemble"
+  y[y %in% c("mean_top10_reference_signatures", "mean_7_signed_reference_signatures")] <- "7-signature signed mean ensemble"
   y <- gsub("_OD_", " OD-", y)
   y <- gsub("_RISK_", " RISK-", y)
   y <- gsub("_HIV_", " HIV-", y)

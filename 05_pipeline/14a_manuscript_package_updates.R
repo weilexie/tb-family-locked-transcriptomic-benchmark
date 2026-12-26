@@ -25,7 +25,7 @@ display_model <- function(x) {
   y[y == "stable_top100_plus_signature_scores+random_forest"] <- "Expanded random forest"
   y[y == "stable_top100_plus_signature_scores+ridge_logistic"] <- "Penalized-linear expanded model"
   y[y == "mean_top10"] <- "Top-10 ML model ensemble"
-  y[y == "mean_top10_reference_signatures"] <- "7-signature signed mean ensemble"
+  y[y %in% c("mean_top10_reference_signatures", "mean_7_signed_reference_signatures")] <- "7-signature signed mean ensemble"
   y[y == "mean_top5"] <- "Top-5 ML model ensemble"
   y
 }
@@ -157,6 +157,16 @@ if (stage == "post_sync") {
   table2$final_AUROC_on_shared_samples <- table2$comparator_AUROC_on_shared_samples <- NA_real_
   table2$final_AUPRC_on_shared_samples <- table2$comparator_AUPRC_on_shared_samples <- NA_real_
   table2$paired_delta_definition <- NA_character_
+  canon_key <- function(x) {
+    y <- as.character(x)
+    y <- gsub("mean_top10_reference_signatures", "mean_7_signed_reference_signatures", y, fixed = TRUE)
+    y <- gsub("max_top10_reference_signatures", "max_7_signed_reference_signatures", y, fixed = TRUE)
+    y <- gsub("logistic_top10_reference_signatures", "logistic_7_signed_reference_signatures", y, fixed = TRUE)
+    y <- gsub("final_best_sparse", "final_penalized_linear", y, fixed = TRUE)
+    y
+  }
+  paired_b_key <- canon_key(paired$model_b)
+  paired_layer_key <- canon_key(paired$model_b_layer)
   for (i in seq_len(nrow(table2))) {
     if (table2$model_layer[i] == "final_best_performance") {
       table2$n_shared_samples[i] <- table2$n_samples[i]
@@ -165,7 +175,12 @@ if (stage == "post_sync") {
       table2$final_AUPRC_on_shared_samples[i] <- table2$AUPRC[i]
       table2$paired_delta_definition[i] <- "reference row for final selected model"
     } else {
-      hit <- paired[paired$task == table2$analysis_id[i] & paired$model_b == table2$signature_or_model[i] & paired$model_b_layer == table2$model_layer[i], , drop = FALSE]
+      hit <- paired[
+        paired$task == table2$analysis_id[i] &
+          paired_b_key == canon_key(table2$signature_or_model[i]) &
+          paired_layer_key == canon_key(table2$model_layer[i]),
+        , drop = FALSE
+      ]
       if (nrow(hit) > 0) {
         table2$n_shared_samples[i] <- hit$n_shared_samples[1]
         table2$n_shared_families[i] <- hit$n_shared_families[1]
